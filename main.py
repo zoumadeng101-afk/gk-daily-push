@@ -17,7 +17,7 @@ import config
 import topics
 from fetcher import fetch_all, url_date
 from log_utils import setup_logging, tail_logs
-from push import safe_push
+from push import safe_push, message_budget
 from state import load_state, save_state
 
 MD_ESCAPE = str.maketrans({"[": "（", "]": "）"})
@@ -179,7 +179,9 @@ def build_messages(items, notice=""):
     # 最后那一条会顶破 MSG_BUDGET（企微的 4096 上限虽然还兜得住，
     # 但预算是用来约束自己的，模型本身得自洽）。
     reserve = _MSG_HEADER_RESERVE + (len(notice.encode("utf-8")) + 1 if notice else 0)
-    budget = config.MSG_BUDGET - reserve
+    # 预算按通道取：只走邮箱时 message_budget() 给一个大值，整份清单一封邮件装完；
+    # 其它通道仍按 config.MSG_BUDGET 分页（企微单条 4096 字节上限）。
+    budget = (message_budget() or config.MSG_BUDGET) - reserve
     pages, cur, cur_source = [], {"lines": [], "used": 0, "count": 0}, None
 
     for src, line in entries:

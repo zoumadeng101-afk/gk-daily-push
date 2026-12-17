@@ -152,6 +152,22 @@ def _parse_targets():
     return targets
 
 
+EMAIL_SINGLE_BUDGET = 100000  # 邮箱没有企微 4096 字节的限制：24 条全放进一封也就 ~6KB
+
+
+def message_budget():
+    """单条消息的字节预算。
+
+    只配了邮箱通道时，一封邮件就能装下整份清单，返回一个大值让 build_messages 不再拆页；
+    配了企业微信 / Server酱 / PushPlus 时返回 None，调用方继续用 config.MSG_BUDGET
+    （3400，给企微 4096 字节上限留余量）。
+    """
+    targets = _parse_targets()
+    if targets and all(channel == "email" for channel, _ in targets):
+        return EMAIL_SINGLE_BUDGET
+    return None
+
+
 def _first_line_title(content):
     """拿正文第一行（去掉 markdown 的 **）当消息标题。"""
     first = content.split("\n", 1)[0].strip().strip("*").strip()
