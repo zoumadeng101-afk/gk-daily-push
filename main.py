@@ -270,11 +270,11 @@ def main():
     logging.info("每日时政推送开始")
     logging.info("=" * 46)
 
-    # ------- 只发一条测试消息，验证企业微信通道（不抓取、不动索引）-------
+    # ------- 只发一条测试消息，验证推送通道（不抓取、不动索引）-------
     if config.TEST_PUSH:
         ok = safe_push(
             f"**🐾 {config.REPORT_TITLE} · 通道测试**\n"
-            f"看到这条说明企业微信机器人配置成功。\n"
+            f"看到这条说明推送通道配置成功。\n"
             f"当前配置了 {len(config.SOURCES)} 个抓取源，"
             f"每天北京时间 02:30 自动触发（随机延迟 0~15 分钟）。",
             is_success=True,
