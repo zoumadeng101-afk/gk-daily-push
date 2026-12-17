@@ -7,6 +7,7 @@
 """
 
 import calendar
+import datetime
 import html as html_mod
 import logging
 import re
@@ -165,6 +166,7 @@ _DATE_RES = [
     re.compile(r"/(20\d{2})/(\d{2})-(\d{2})/"),            # /2026/09-20/
     re.compile(r"/(20\d{2})/(\d{2})(\d{2})/"),             # /2026/0920/
     re.compile(r"/(20\d{2})(\d{2})(\d{2})/"),              # /20260920/
+    re.compile(r"/(20\d{2})(\d{2})/(\d{2})/"),            # /202612/17/ 人民日报电子版
 ]
 
 
@@ -211,6 +213,30 @@ def _filter_by_age(name, items, src):
     return kept
 
 
+def _expand_date_urls(url):
+    """把 URL 里的 {date:%Y%m/%d} 占位符展开成候选 URL 列表。
+
+    只给「按日期换地址」的源用（人民日报电子版：.../rmrb/pc/layout/202612/17/node_01.html）。
+    顺序：北京时间今天 → 昨天 → 前天。定时任务 02:30 跑时当天的报纸往往还没上传，
+    会自动退到昨天那份；白天手动跑则直接用当天的。
+    """
+    if "{date:" not in url:
+        return [url]
+    out, seen = [], set()
+    for delta in (0, -1, -2):
+        st = time.gmtime(time.time() + 8 * 3600 + delta * 86400)
+        day = datetime.date(st.tm_year, st.tm_mon, st.tm_mday)
+        try:
+            u = url.format(date=day)
+        except (KeyError, ValueError):
+            logging.error("源 URL 的日期占位符写错了：%s", url)
+            return [url]
+        if u not in seen:
+            seen.add(u)
+            out.append(u)
+    return out
+
+
 def fetch_source(src):
     """抓一个源，返回 (条目列表, 失败原因)。成功时原因是 None。
 
@@ -221,37 +247,49 @@ def fetch_source(src):
     name = src["name"]
     url = src["url"]
     limit = int(src.get("max") or 10)
-    try:
-        text, size = http_get(url)
-    except Exception as exc:
-        logging.error("源【%s】抓取失败：%s", name, exc)
-        return [], "抓取失败：%s" % exc
 
-    try:
-        # ⚠️ limit 传 0 = 先把整页扫完。过滤放在后面做，最后才按 max 截断。
-        #    原来是「先取前 max 条、再按日期过滤」，于是列表页靠前的旧文会把
-        #    配额占满，真正新鲜的稿子（常在页面后半段的分栏/专题区）反而被挡在外面。
-        #    实测新华网·时政：整页 58 条链接、前 30 条只覆盖到页面中部，
-        #    而它的稿子日期本来就散（09-21~09-30 都有），先截后滤会随排版变化随机漏稿。
-        items = extract_articles(
-            url, text,
-            src.get("pattern", ""),
-            0,
-            src.get("title_pattern", ""),
-        )
-    except re.error as exc:
-        logging.error("源【%s】的 pattern 正则写错了：%s", name, exc)
-        return [], "pattern 正则写错：%s" % exc
-    except Exception as exc:
-        # 兜底：一个源的配置写错（或页面结构怪）不该拖垮整个任务。
-        # 以前这里只接 re.error，别的异常会一路冒到 main，当天全部源都不推。
-        logging.error("源【%s】解析出错，已跳过本源：%s: %s",
-                      name, type(exc).__name__, exc)
-        return [], "解析出错：%s: %s" % (type(exc).__name__, exc)
+    # 普通源 candidates 只有 url 自己；带 {date:...} 的源会展开成 今天/昨天/前天，
+    # 今天那份还没上传（或 404）就自动试昨天，避免整个源断更。
+    candidates = _expand_date_urls(url)
+    text, size = None, 0
+    items, last_reason = [], None
+    for page_url in candidates:
+        try:
+            text, size = http_get(page_url)
+        except Exception as exc:
+            last_reason = "抓取失败：%s" % exc
+            logging.error("源【%s】抓取失败：%s", name, exc)
+            continue
+        try:
+            # ⚠️ limit 传 0 = 先把整页扫完。过滤放在后面做，最后才按 max 截断。
+            #    原来是「先取前 max 条、再按日期过滤」，于是列表页靠前的旧文会把
+            #    配额占满，真正新鲜的稿子（常在页面后半段的分栏/专题区）反而被挡在外面。
+            #    实测新华网·时政：整页 58 条链接、前 30 条只覆盖到页面中部，
+            #    而它的稿子日期本来就散（09-21~09-30 都有），先截后滤会随排版变化随机漏稿。
+            items = extract_articles(
+                page_url, text,
+                src.get("pattern", ""),
+                0,
+                src.get("title_pattern", ""),
+            )
+        except re.error as exc:
+            logging.error("源【%s】的 pattern 正则写错了：%s", name, exc)
+            return [], "pattern 正则写错：%s" % exc
+        except Exception as exc:
+            # 兜底：一个源的配置写错（或页面结构怪）不该拖垮整个任务。
+            # 以前这里只接 re.error，别的异常会一路冒到 main，当天全部源都不推。
+            logging.error("源【%s】解析出错，已跳过本源：%s: %s",
+                          name, type(exc).__name__, exc)
+            return [], "解析出错：%s: %s" % (type(exc).__name__, exc)
+        if items:
+            break
+        last_reason = "页面没解析出条目（pattern 可能失效）"
+        logging.warning("源【%s】在 %s 没解析出条目（页面可能改版或还没更新）", name, page_url)
 
     if not items:
-        logging.warning("源【%s】没解析出条目（页面可能改版或 pattern 需要更新）", name)
-        return [], "页面没解析出条目（pattern 可能失效）"
+        if last_reason is None:
+            last_reason = "页面没解析出条目（pattern 可能失效）"
+        return [], last_reason
 
     items = _filter_by_age(name, items, src)
     items = _filter_by_source_keywords(name, items, src)

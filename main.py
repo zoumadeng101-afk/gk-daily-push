@@ -45,8 +45,11 @@ def _keep(title):
     """按关键词规则判断这条要不要"""
     if len(re.sub(r"\s", "", title)) < config.MIN_TITLE_LEN:
         return False
-    if any(w and w in title for w in config.EXCLUDE_KEYWORDS):
-        return False
+    # 带「习近平」「总书记」的稿件是最高优先级的时政要闻，不走黑名单
+    # （不然「习近平同美国总统特朗普举行会晤」会被黑名单里的“特朗普”误杀）
+    if not any(w in title for w in ("习近平", "总书记")):
+        if any(w and w in title for w in config.EXCLUDE_KEYWORDS):
+            return False
     if config.INCLUDE_KEYWORDS:
         if not any(w and w in title for w in config.INCLUDE_KEYWORDS):
             return False
