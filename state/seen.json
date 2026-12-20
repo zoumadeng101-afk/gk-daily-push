@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-20 05:45:45",
+ "last_run": "2026-12-21 05:51:31",
  "seen": [
   "https://ha.huatu.com/2026/0814/6808585.html",
   "https://ha.huatu.com/2026/0813/6808302.html",
@@ -2776,14 +2776,44 @@
   "https://www.chinanews.com.cn/gn/2026/12-19/10751707.shtml",
   "https://www.chinanews.com.cn/gn/2026/12-19/10751645.shtml",
   "https://www.chinanews.com.cn/ll/2026/12-19/10751543.shtml",
-  "https://www.chinanews.com.cn/cj/2026/12-19/10751599.shtml"
+  "https://www.chinanews.com.cn/cj/2026/12-19/10751599.shtml",
+  "https://www.qstheory.cn/20261220/d6295b1989c7405fae72b9f4a19bdecd/c.html",
+  "https://www.qstheory.cn/20261220/de3a5df51d8f4d3194dfe1bf2a281be8/c.html",
+  "https://www.qstheory.cn/20261220/3be9b89f5c084e918b9105b6cb3f2909/c.html",
+  "https://www.qstheory.cn/20261220/84a6947ebbd642118d3884b10b306b72/c.html",
+  "https://www.qstheory.cn/20261220/ec886e298f3e4f7298f9615f05eb2357/c.html",
+  "https://www.qstheory.cn/20261220/8f90163f488c4d8882b9443c386a4c82/c.html",
+  "https://www.qstheory.cn/20261220/eb3b5849238346dfb502a5e9b7f6fc99/c.html",
+  "https://www.qstheory.cn/20261220/55b0f61a03224085af99305fdb3766a0/c.html",
+  "https://www.qstheory.cn/20261220/dfa52457696b435590551e926c0e4796/c.html",
+  "http://paper.people.com.cn/rmrb/pc/content/202612/20/content_30197881.html",
+  "http://paper.people.com.cn/rmrb/pc/content/202612/20/content_30197883.html",
+  "http://paper.people.com.cn/rmrb/pc/content/202612/20/content_30197884.html",
+  "http://paper.people.com.cn/rmrb/pc/content/202612/20/content_30197885.html",
+  "http://www.banyuetan.org/yw/detail/20261218/1000200033137441797555665932967280_1.html",
+  "http://www.banyuetan.org/yw/detail/20261218/1000200033137441797555755287968558_1.html",
+  "http://www.banyuetan.org/yw/detail/20261218/1000200033137441797555810824969315_1.html",
+  "https://www.news.cn/politics/20261218/af1573dc7d9949d5ad1bf339eed01555/c.html",
+  "https://www.news.cn/politics/20261218/22a85f79f47745a5bf9e5f704c52e338/c.html",
+  "https://www.news.cn/politics/20261217/ccf71b9ea925417ba30242795e4a42a9/c.html",
+  "http://opinion.people.com.cn/n1/2026/1218/c461529-40853450.html",
+  "http://opinion.people.com.cn/n1/2026/1218/c461529-40853451.html",
+  "http://opinion.people.com.cn/n1/2026/1218/c461529-40853452.html",
+  "https://www.chinanews.com.cn/gn/2026/12-20/10751848.shtml",
+  "https://www.chinanews.com.cn/gn/2026/12-20/10752038.shtml",
+  "https://www.chinanews.com.cn/gn/2026/12-20/10752094.shtml",
+  "https://www.chinanews.com.cn/gn/2026/12-20/10752092.shtml",
+  "https://www.chinanews.com.cn/cj/2026/12-20/10752052.shtml",
+  "https://www.chinanews.com.cn/cj/2026/12-20/10752014.shtml",
+  "https://www.chinanews.com.cn/gn/2026/12-20/10751853.shtml",
+  "https://www.chinanews.com.cn/cj/2026/12-20/10752104.shtml"
  ],
  "last_schedule": "2026-10-08",
  "source_health": {
   "大河网·河南": {
-   "count": 3,
+   "count": 4,
    "reason": "抓取失败：请求失败：https://news.dahe.cn/ -> HTTPError: HTTP Error 403: Forbidden",
-   "last": "2026-12-20"
+   "last": "2026-12-21"
   }
  }
 }
